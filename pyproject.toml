@@ -1,48 +1,52 @@
 [build-system]
-requires = ["setuptools", "wheel"]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
 
 [project]
 name = "pyDuotecno"
-license = {text = "Apache"}
-version = "2024.10.1"
-description = "Open-source home automation platform running on Python 3."
+version = "2026.12.2"
+description = "Python library for communicating with Duotecno home automation gateways"
 readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.12"
 authors = [
-    {name = "Maikel Punie", email = "maikel.punie@gmail.com"}
+  { name = "Maikel Punie", email = "maikel.punie@gmail.com" },
+  { name = "Kevin Coorens" },
 ]
-keywords = ["home", "duotecno", "automation"]
+keywords = ["home", "duotecno", "automation", "home-assistant"]
 classifiers = [
-    "Development Status :: 5 - Production/Stable",
-    "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
-    "Natural Language :: English",
-    "Operating System :: OS Independent",
-    "Programming Language :: Python",
-    "Programming Language :: Python :: 3.9",
-    "Programming Language :: Python :: 3.10",
-    "Programming Language :: Python :: 3.11",
-    "Topic :: Home Automation",
-    "Topic :: Software Development :: Libraries",
-    "Topic :: Software Development :: Libraries :: Python Modules",
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: Apache Software License",
+  "Natural Language :: English",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Home Automation",
+  "Topic :: Software Development :: Libraries :: Python Modules",
 ]
-requires-python = ">=3.10.0"
-dependencies = []
+dependencies = [
+  "aiohttp>=3.9",
+  "yarl>=1.9",
+]
 
 [project.urls]
-"Source Code" = "https://github.com/Cereal2nd/pyDuotecno"
-"Bug Reports" = "https://github.com/Cereal2nd/pyDuotecno/issues"
+"Source Code" = "https://github.com/duotecno-ha/pyDuotecno"
+"Bug Reports" = "https://github.com/duotecno-ha/pyDuotecno/issues"
+Changelog = "https://github.com/duotecno-ha/pyDuotecno/releases"
 
 [tool.setuptools]
-platforms = ["any"]
-zip-safe  = false
 include-package-data = true
+packages = ["duotecno"]
 
-[tool.setuptools.packages.find]
-exclude = ["tests", "tests.*", "examples", "examples/*"]
+[tool.setuptools.package-data]
+duotecno = ["py.typed"]
 
 [tool.bumpver]
-current_version = "2024.10.1"
-version_pattern = "YYYY.MM.INC0"
+current_version = "2026.12.2"
+version_pattern = "YYYY.MM.PATCH"
 commit_message = "bump version {old_version} -> {new_version}"
 commit = true
 tag = true
@@ -74,13 +78,13 @@ exclude = [
 line-length = 88
 indent-width = 4
 
-# Assume Python 3.8
-target-version = "py39"
+# Python 3.12 and newer
+target-version = "py312"
 
 [tool.ruff.lint]
 # Enable Pyflakes (`F`) and a subset of the pycodestyle (`E`)  codes by default.
 select = ["E", "F"]
-ignore = []
+ignore = ["E501"]  # ruff format handles line length; long strings stay
 
 # Allow fix for all enabled rules (when `--fix`) is provided.
 fixable = ["ALL"]
@@ -101,3 +105,6 @@ skip-magic-trailing-comma = false
 
 # Like Black, automatically detect the appropriate line ending.
 line-ending = "auto"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"

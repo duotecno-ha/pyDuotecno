@@ -1,4 +1,5 @@
 """Basic example to read the bus."""
+
 import argparse
 import asyncio
 import logging
