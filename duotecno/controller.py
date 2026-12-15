@@ -120,7 +120,14 @@ class PyDuotecno:
     json: dict[str, Any] | None = None
     json_url: str
 
-    def __init__(self) -> None:
+    def __init__(self, session: aiohttp.ClientSession | None = None) -> None:
+        """Create a controller.
+
+        session: an aiohttp session to use for the gateway's HTTP files, for
+        example Home Assistant's shared one. It stays the caller's: it is never
+        closed here. Without it, every request opens and closes its own.
+        """
+        self._session = session
         self.nodes = {}
         self._log = logging.getLogger("pyduotecno")
         self._closing = False
@@ -428,13 +435,18 @@ class PyDuotecno:
         )
 
     async def fetch_json(self, url):
+        if self._session is not None:
+            return await self._get_json(self._session, url)
+        async with aiohttp.ClientSession() as session:
+            return await self._get_json(session, url)
+
+    async def _get_json(self, session: aiohttp.ClientSession, url: str) -> Any:
         timeout = aiohttp.ClientTimeout(total=JSON_TIMEOUT)
-        async with aiohttp.ClientSession(timeout=timeout) as session:
-            async with session.get(url) as response:
-                response.raise_for_status()  # Raises if HTTP error
-                # Gateway files may start with a UTF-8 byte-order mark
-                # (config/audio.json does), which json.loads rejects.
-                return json.loads((await response.read()).decode("utf-8-sig"))
+        async with session.get(url, timeout=timeout) as response:
+            response.raise_for_status()  # Raises if HTTP error
+            # Gateway files may start with a UTF-8 byte-order mark
+            # (config/audio.json does), which json.loads rejects.
+            return json.loads((await response.read()).decode("utf-8-sig"))
 
     def _map_json_node_type(self, node_type: str | int | NodeType) -> NodeType:
         if isinstance(node_type, NodeType):
