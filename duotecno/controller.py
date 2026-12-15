@@ -1100,7 +1100,7 @@ class PyDuotecno:
                 "first": now,
                 "last": now,
                 "count": 0,
-                "acked": entry["acked"] if entry else 0.0,
+                "acked": entry["acked"] if entry else float("-inf"),
             }
             self._pnp[phys] = entry
         entry["last"] = now
