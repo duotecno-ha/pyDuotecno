@@ -987,13 +987,12 @@ class PyDuotecno:
                 await asyncio.wait_for(self._loadTaskNodes(), timeout=LOAD_NODE_TIMEOUT)
                 self._log.info("Nodes discovered")
 
-                async def load_units() -> None:
-                    for n in list(self.nodes.values()):
-                        await n.load()
-                        await asyncio.sleep(0.1)
-                    await self._loadTaskUnits()
-
-                await asyncio.wait_for(load_units(), timeout=LOAD_UNIT_TIMEOUT)
+                # The limit is per node: the whole scan of a large installation
+                # takes minutes (1,734 units: 194 s measured).
+                for n in list(self.nodes.values()):
+                    await asyncio.wait_for(n.load(), timeout=LOAD_UNIT_TIMEOUT)
+                    await asyncio.sleep(0.1)
+                await asyncio.wait_for(self._loadTaskUnits(), timeout=LOAD_UNIT_TIMEOUT)
                 self._log.info("Units discovered")
             except TimeoutError as e:
                 raise LoadFailure("Timed out scanning nodes/units from bus") from e

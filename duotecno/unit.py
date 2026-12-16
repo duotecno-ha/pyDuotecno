@@ -11,6 +11,8 @@ from .protocol import (
     EV_UNITCONTROLSTATUS_0,
     EV_UNITMACROCOMMAND_0,
     EV_UNITAUDIOEXTSTATUS_0,
+    SensPreset,
+    SensState,
     SwitchStatus,
     calc_value,
 )
@@ -126,6 +128,8 @@ class BaseUnit:
                     )
 
 
+SENSOR_STATES = {s.value for s in SensState}
+SENSOR_PRESETS = {p.value for p in SensPreset}
 SENSOR_TYPES = {0: "temperature", 1: "ph", 2: "lux", 3: "ampere"}
 
 
@@ -197,6 +201,15 @@ class SensUnit(BaseUnit):
                 pass
             return
         await super().handlePacket(packet)
+
+    async def _update(self, data: dict[str, str | int | float | bool]) -> None:
+        # Values we have no name for would end up as a lookup error in the
+        # caller: keep the last known one, and use the rest of the frame.
+        if data.get("state", 0) not in SENSOR_STATES:
+            data = {k: v for k, v in data.items() if k != "state"}
+        if data.get("preset", 0) not in SENSOR_PRESETS:
+            data = {k: v for k, v in data.items() if k != "preset"}
+        await super()._update(data)
 
     async def set_preset(self, preset: int) -> None:
         await self.writer(f"[136,13,{self.node.address},{self.unit},{preset}]")
